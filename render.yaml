@@ -62,12 +62,14 @@ services:
     staticPublishPath: ./dist
     autoDeploy: true
     envVars:
-      # Automatically points the frontend at the deployed mediscan-api service host.
+      # Automatically points the frontend at the PUBLIC HTTPS URL of mediscan-api.
+      # NOTE: Do NOT use `property: host` here — on Render that returns only the
+      # internal private hostname, which browsers cannot reach.
       - key: VITE_API_BASE_URL
         fromService:
           type: web
           name: mediscan-api
-          property: host
+          envVarKey: RENDER_EXTERNAL_URL
     routes:
       - type: rewrite
         source: /*

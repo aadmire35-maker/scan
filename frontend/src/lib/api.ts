@@ -5,7 +5,10 @@ function resolveApiBase(): string {
   const raw = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
   if (!raw) return '';
   if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
-  // Render fromService property: host returns bare hostname without scheme
+  // Defensive fallback if Render ever supplies a bare service slug without a domain
+  if (!raw.includes('.') && !raw.startsWith('localhost')) {
+    return `https://${raw}.onrender.com`;
+  }
   return `https://${raw}`;
 }
 

@@ -61,10 +61,10 @@ class Settings:
     )
     cors_origin_regex: str = os.getenv("MEDISCAN_CORS_ORIGIN_REGEX", "")
     public_base_url: str = _normalize_origin(
-        os.getenv("MEDISCAN_PUBLIC_BASE_URL", "http://localhost:5173")
+        os.getenv("MEDISCAN_PUBLIC_BASE_URL") or "http://localhost:5173"
     )
     api_base_url: str = _normalize_origin(
-        os.getenv("MEDISCAN_API_BASE_URL", "http://localhost:8000")
+        os.getenv("MEDISCAN_API_BASE_URL") or "http://localhost:8000"
     )
 
     jwt_secret: str = os.getenv("MEDISCAN_JWT_SECRET", "mediscan-dev-ephemeral-secret-change-me")
