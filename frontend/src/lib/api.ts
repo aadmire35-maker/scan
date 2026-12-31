@@ -1,6 +1,23 @@
 const TOKEN_KEY = 'mediscan_access_token';
 const USER_KEY = 'mediscan_user';
 
+function resolveApiBase(): string {
+  const raw = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+  if (!raw) return '';
+  if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
+  // Render fromService property: host returns bare hostname without scheme
+  return `https://${raw}`;
+}
+
+export const API_BASE_URL = resolveApiBase();
+
+export function apiUrl(path: string): string {
+  if (!path) return path;
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE_URL}${normalized}`;
+}
+
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -42,7 +59,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(apiUrl(path), { ...options, headers });
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
@@ -59,8 +76,9 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 }
 
 export function withTokenQuery(url: string): string {
+  const full = apiUrl(url);
   const token = getToken();
-  if (!token) return url;
-  const sep = url.includes('?') ? '&' : '?';
-  return `${url}${sep}token=${encodeURIComponent(token)}`;
+  if (!token) return full;
+  const sep = full.includes('?') ? '&' : '?';
+  return `${full}${sep}token=${encodeURIComponent(token)}`;
 }

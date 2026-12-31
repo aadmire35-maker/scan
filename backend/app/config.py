@@ -33,6 +33,15 @@ def _as_bool(name: str, default: bool = False) -> bool:
     return val.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _normalize_origin(value: str) -> str:
+    val = value.strip().rstrip("/")
+    if not val:
+        return ""
+    if not val.startswith(("http://", "https://")):
+        return f"https://{val}"
+    return val
+
+
 @dataclass(frozen=True)
 class Settings:
     app_name: str = os.getenv("MEDISCAN_APP_NAME", "MediScan AI")
@@ -42,7 +51,7 @@ class Settings:
     )
     cors_origins: List[str] = field(
         default_factory=lambda: [
-            o.strip()
+            _normalize_origin(o)
             for o in os.getenv(
                 "MEDISCAN_CORS_ORIGINS",
                 "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000",
@@ -50,8 +59,13 @@ class Settings:
             if o.strip()
         ]
     )
-    public_base_url: str = os.getenv("MEDISCAN_PUBLIC_BASE_URL", "http://localhost:5173")
-    api_base_url: str = os.getenv("MEDISCAN_API_BASE_URL", "http://localhost:8000")
+    cors_origin_regex: str = os.getenv("MEDISCAN_CORS_ORIGIN_REGEX", "")
+    public_base_url: str = _normalize_origin(
+        os.getenv("MEDISCAN_PUBLIC_BASE_URL", "http://localhost:5173")
+    )
+    api_base_url: str = _normalize_origin(
+        os.getenv("MEDISCAN_API_BASE_URL", "http://localhost:8000")
+    )
 
     jwt_secret: str = os.getenv("MEDISCAN_JWT_SECRET", "mediscan-dev-ephemeral-secret-change-me")
     jwt_expiry_minutes: int = int(os.getenv("MEDISCAN_JWT_EXPIRY_MINUTES", "120"))

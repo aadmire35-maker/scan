@@ -12,7 +12,7 @@ import {
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import { useAuth } from '../context/AuthContext';
-import { apiFetch, withTokenQuery } from '../lib/api';
+import { apiFetch, apiUrl, withTokenQuery } from '../lib/api';
 import type { AppointmentItem, NotificationItem, ScanItem } from '../types';
 import { AppointmentStatusBadge, ModelStatusBadge } from '../components/StatusBadge';
 
@@ -192,7 +192,7 @@ export function PatientDashboard() {
                   <Link to={`/results/${s.id}`} className="btn-secondary px-3 py-1.5 text-xs">
                     <Eye className="h-3.5 w-3.5" /> View
                   </Link>
-                  <a href={s.is_synthetic_example ? s.pdf_report_url : withTokenQuery(s.pdf_report_url)} target="_blank" rel="noreferrer" className="btn-secondary px-3 py-1.5 text-xs">
+                  <a href={s.is_synthetic_example ? apiUrl(s.pdf_report_url) : withTokenQuery(s.pdf_report_url)} target="_blank" rel="noreferrer" className="btn-secondary px-3 py-1.5 text-xs">
                     <Download className="h-3.5 w-3.5" /> PDF
                   </a>
                   {!s.is_synthetic_example && (

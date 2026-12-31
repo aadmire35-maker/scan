@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react';
-import { apiFetch, withTokenQuery } from '../lib/api';
+import { apiFetch, apiUrl, withTokenQuery } from '../lib/api';
 import type { ScanItem } from '../types';
 import { ModelStatusBadge } from '../components/StatusBadge';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
@@ -49,8 +49,8 @@ export function AnalysisResultsPage() {
   }
 
   const r = scan.report;
-  const imgUrl = scan.is_synthetic_example ? scan.image_preview_url : withTokenQuery(scan.image_preview_url);
-  const pdfUrl = scan.is_synthetic_example ? scan.pdf_report_url : withTokenQuery(scan.pdf_report_url);
+  const imgUrl = scan.is_synthetic_example ? apiUrl(scan.image_preview_url) : withTokenQuery(scan.image_preview_url);
+  const pdfUrl = scan.is_synthetic_example ? apiUrl(scan.pdf_report_url) : withTokenQuery(scan.pdf_report_url);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">

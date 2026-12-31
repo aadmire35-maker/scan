@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Check, Copy, Download, Link2, Lock, ShieldCheck, Trash2 } from 'lucide-react';
-import { apiFetch, withTokenQuery } from '../lib/api';
+import { apiFetch, apiUrl, withTokenQuery } from '../lib/api';
 import type { ScanItem } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
@@ -130,7 +130,7 @@ export function MedicalReportPage() {
   }
 
   const r = scan.report;
-  const pdfUrl = scan.is_synthetic_example ? scan.pdf_report_url : withTokenQuery(scan.pdf_report_url);
+  const pdfUrl = scan.is_synthetic_example ? apiUrl(scan.pdf_report_url) : withTokenQuery(scan.pdf_report_url);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
